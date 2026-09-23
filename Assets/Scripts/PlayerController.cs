@@ -13,8 +13,6 @@ public class PlayerController : MonoBehaviour
     CharacterController controller;
     Animator animator;
     Transform cam;
-    float verticalVelocity;
-    bool jumpRequested;
     public bool isAttacking;
 
     Vector3 moveInput;
@@ -33,7 +31,6 @@ public class PlayerController : MonoBehaviour
         controls.Enable();
         controls.Movement.Move.performed += OnMove;
         controls.Movement.Move.canceled += OnCancelMove;
-        controls.Movement.Jump.performed += OnJump;
         controls.Movement.Attack.performed += OnAttack;
     }
 
@@ -41,7 +38,6 @@ public class PlayerController : MonoBehaviour
     {
         controls.Movement.Move.performed -= OnMove;
         controls.Movement.Move.canceled -= OnCancelMove;
-        controls.Movement.Jump.performed -= OnJump;
         controls.Movement.Attack.performed -= OnAttack;
         controls.Disable();
     }
@@ -56,11 +52,6 @@ public class PlayerController : MonoBehaviour
         moveInput = Vector3.zero;
     }
     
-    void OnJump(InputAction.CallbackContext context)
-    {
-        if (!isAttacking)
-            jumpRequested = true;
-    }
     void OnAttack(InputAction.CallbackContext context)
     {
         if (!isAttacking)
@@ -78,7 +69,6 @@ public class PlayerController : MonoBehaviour
     void Update()
     {
         animator.SetFloat("Speed", moveInput.magnitude);
-        animator.SetFloat("VerticalVelocity", verticalVelocity);
         animator.SetBool("isGrounded", controller.isGrounded);
 
         Vector3 forward = cam.forward;
@@ -103,24 +93,10 @@ public class PlayerController : MonoBehaviour
             transform.rotation = Quaternion.Slerp(transform.rotation, target, rotationSpeed * Time.deltaTime);
         }
 
-        // Gravidade e pulo
-        if (controller.isGrounded)
-        {
-            verticalVelocity = -2f;
-            if (jumpRequested)
-                verticalVelocity = Mathf.Sqrt(jumpHeight * -2f * gravity);
-        }
-        else
-        {
-            verticalVelocity += gravity * Time.deltaTime;
-        }
-        jumpRequested = false;
-
         //Move() não depende do passo de física.
         //Ele calcula a colisão e move o objeto na hora,
         //então o lugar natural é o Update, que roda a cada frame.
         Vector3 move = finalInput * speed;
-        move.y = verticalVelocity;
         controller.Move(move * Time.deltaTime);
     }
 
