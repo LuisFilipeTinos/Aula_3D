@@ -1,3 +1,5 @@
+using System;
+using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -18,12 +20,17 @@ public class PlayerController : MonoBehaviour
     Vector3 moveInput;
     Vector3 finalInput;
 
+    private int downEnemies;
+
+    // No PlayerController
+    public event Action<int> OnEnemiesChanged;
     void Awake()
     {
         controller = GetComponent<CharacterController>();
         animator = GetComponentInChildren<Animator>();
         cam = Camera.main.transform;
         controls = new PlayerControls();
+        downEnemies = 0;
     }
 
     void OnEnable()
@@ -113,8 +120,12 @@ public class PlayerController : MonoBehaviour
         foreach (var h in hits)
         {
             var enemy = h.GetComponentInParent<EnemyController>();
-            if (enemy != null) 
+            if (enemy != null)
+            {
                 enemy.Die();
+                downEnemies++;
+                OnEnemiesChanged?.Invoke(downEnemies);
+            }
         }
     }
 
