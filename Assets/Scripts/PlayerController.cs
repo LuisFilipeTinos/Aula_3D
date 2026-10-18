@@ -24,6 +24,9 @@ public class PlayerController : MonoBehaviour
 
     // No PlayerController
     public event Action<int> OnEnemiesChanged;
+
+    [SerializeField] private AudioSource stepsAudioSrc;
+    [SerializeField] private AudioClip[] stepsClips;
     void Awake()
     {
         controller = GetComponent<CharacterController>();
@@ -133,5 +136,10 @@ public class PlayerController : MonoBehaviour
     {
         Gizmos.color = Color.red;
         Gizmos.DrawWireSphere(transform.position + Vector3.up + transform.forward * attackReach, attackRadius);
+    }
+
+    public void Steps()
+    {
+        stepsAudioSrc.PlayOneShot(stepsClips[UnityEngine.Random.Range(0, stepsClips.Length)]);
     }
 }

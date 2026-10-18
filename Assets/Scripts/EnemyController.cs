@@ -29,10 +29,13 @@ public class EnemyController : MonoBehaviour
     ChaseState chase;
     AttackState attack;
 
+    AudioSource deathAudio;
+
     void Awake()
     {
         agent = GetComponent<NavMeshAgent>();
         animator = GetComponent<Animator>();
+        deathAudio = GetComponent<AudioSource>();
 
         // Cria os estados uma vez só e reaproveita
         patrol = new PatrolState(this);
@@ -210,6 +213,8 @@ public class EnemyController : MonoBehaviour
             c.enabled = false;      // não bloqueia nem recebe mais golpes
 
         animator.SetTrigger("Dead");
+
+        deathAudio.Play();
 
         enabled = false;            // desliga o Update: a IA para
         Destroy(gameObject, 5f);    // some da cena depois de 5 segundos
